@@ -1,0 +1,8 @@
+== EVIDENCIA alumno=E052 hora=2026-12-03T16:50:20Z origen=t8/C12_validar
+== EVIDENCIA contenedor=c05081897543 dbid=1509902213 arranque=2026-12-03T16:50:09 scn=4254616
+
+==================== C12 · validar · ¿qué sobrevivió? ====================
+OK    FREEPDB1 abierta (READWRITE)
+OK    cuenta 1 (confirmada antes de la caída) (1111)
+OK    cuenta 2 (NO confirmada: se deshizo) (1000)
+OK    el alert log registra la recuperación de la instancia (Completed crash recovery)

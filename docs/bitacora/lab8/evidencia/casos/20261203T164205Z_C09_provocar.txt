@@ -1,0 +1,5 @@
+== EVIDENCIA alumno=E052 hora=2026-12-03T16:42:05Z origen=t8/C09_provocar
+== EVIDENCIA contenedor=c05081897543 dbid=1509902213 arranque=2026-12-03T16:12:39 scn=3248548
+
+==================== C09 · provocar · el proceso de cobros reserva los pagos 1 y 2 ====================
+  5.6       -- Siguiente fase: caso8 C09 entender

@@ -1,0 +1,4 @@
+== EVIDENCIA alumno=E052 hora=2026-12-03T16:53:41Z origen=t8/INC-803_romper
+== EVIDENCIA contenedor=c05081897543 dbid=1509902213 arranque=2026-12-03T16:50:09 scn=4255213
+== INC-803 · romper · alumno E052 · semilla 52
+Roto: la baja de la cuenta 10152 no termina.
