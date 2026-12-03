@@ -51,3 +51,31 @@ Los tres calcularon sobre el mismo saldo inicial. Cada escritura guardó 1100 co
 1. READ COMMITTED → DIFERENCIA=500. Cada consulta ve una foto consistente de cuando empezó. Otra sesión confirmó un ingreso de 500 entre las dos consultas, así que solo la segunda lo vio. SERIALIZABLE y READ ONLY → DIFERENCIA=0. Las dos consultas usan la misma foto, tomada al inicio de la transacción.
 
 2. El UPDATE dio ORA-01456 porque READ ONLY prohíbe escribir. Cuanto más dura la transacción, más tiempo necesita Oracle conservar el undo para reconstruir esa foto. Si se reutiliza el undo que una consulta aún necesita, puede fallar con ORA-01555: snapshot too old.
+
+## C05
+
+1. UNDO_L8 tenía 10 MB, AUTOEXTENSIBLE = NO y UNDO_RETENTION = 900 s. El informe falló en el segundo 20,5 de la traza. En el intervalo del fallo, V$UNDOSTAT mostró MAXQUERYLEN = 0 (la métrica de duración de la consulta más larga no reflejó el tiempo del informe) y SSOLDERRCNT = 1 (un ORA-01555).
+
+2. El lector sufre el error y el escritor genera la presión sobre el undo. Los cambios y commits del escritor hacen que, con tan poco espacio, Oracle reutilice el undo que el informe todavía necesita para reconstruir su foto. RETENTION GUARANTEE protege ese undo hasta que expire. Si se agota el espacio, pueden fallar las escrituras con ORA-30036.
+
+## C06
+
+1. La carga de 200.000 filas usó 5651 bloques de undo (USED_UBLK), unos 44,1 MB, en la ejecución que terminó bien. Cuando falló con ORA-30036, UNDO_L8 tenía 10 MB y no podía crecer.
+
+2. Con un COMMIT por lote, cada lote sería atómico por separado. Si falla el tercero, puedes revertirlo, pero los dos primeros ya quedan confirmados. Lo aceptaría si el negocio admite resultados parciales y la carga puede reanudarse sin duplicar ni volver a aplicar cambios. Si la carga debe ser todo o nada, mantendría una sola transacción.
+
+## C12
+
+1. Tras el arranque, la cuenta 1 quedó en 1111 porque su cambio se confirmó con COMMIT antes de la caída. La cuenta 2 volvió a 1000 porque su cambio quedó sin confirmar. La consulta de validación mostró los saldos y el alert log registró la recuperación.
+
+16:50:12 Started redo application at
+16:50:12 Completed redo application of 46.23MB
+16:50:13 Completed crash recovery at
+
+2. El roll forward reaplica el redo desde el último checkpoint, incluidos cambios de transacciones que quedaron abiertas. El rollback usa el undo para deshacer los cambios sin confirmar. Los archivos de datos seguían intactos y Oracle tenía el redo y el undo necesarios para recuperarse automáticamente al arrancar. Por eso no hizo falta restaurar una copia.
+
+## C15
+
+1. SCN 4254735. La cuenta 77 tenía 20 filas antes del borrado y 0 después. AS OF SCN permitió recuperar las 20. Podías recuperarlas mientras siguiera disponible el undo necesario para reconstruir ese SCN. UNDO_RETENTION = 900 s era un objetivo de 15 minutos, sin un plazo garantizado.
+
+2. La carga en la tabla temporal generó 124 856 bytes de redo con TEMP_UNDO_ENABLED = FALSE y 280 bytes con TRUE. Tras cambiar UNDO_TABLESPACE, los 10 segmentos del antiguo UNDOTBS1 quedaron OFFLINE y los 10 del nuevo UNDO_L8B quedaron ONLINE.

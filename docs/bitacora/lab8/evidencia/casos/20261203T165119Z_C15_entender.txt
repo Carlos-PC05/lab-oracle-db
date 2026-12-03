@@ -1,0 +1,11 @@
+== EVIDENCIA alumno=E052 hora=2026-12-03T16:51:19Z origen=t8/C15_entender
+== EVIDENCIA contenedor=c05081897543 dbid=1509902213 arranque=2026-12-03T16:50:09 scn=4254766
+
+==================== C15 · entender · el extracto de la cuenta 77 sale vacío ====================
+  0.4  APP | SQL> SELECT COUNT(*) AS movimientos_77 FROM movimiento WHERE id_cuenta = 77;
+  0.6  APP | MOVIMIENTOS_77
+  0.6  APP | --------------
+  0.6  APP |              0
+  0.6  APP | 1 row selected.
+  0.6       -- El DELETE está confirmado: ROLLBACK ya no sirve. No hay copia de esta mañana y la base está en NOARCHIVELOG
+  0.6       -- Pero el undo de ese DELETE sigue ahí mientras lo cubra la retención: es lo que usa la consulta flashback
